@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Jogo de adivinhação: adivinhe o número com dicas ou desafie o computador, que usa busca binária." />
+    <meta name="theme-color" content="#140b2e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Chute Certo — Jogo de adivinhação</title>
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <h1 class="logo">Chute<span>Certo</span></h1>
+        <div class="modes" role="tablist" aria-label="Modo de jogo">
+          <button role="tab" id="tab-player" aria-controls="player" aria-selected="true">Você adivinha</button>
+          <button role="tab" id="tab-computer" aria-controls="computer" aria-selected="false" tabindex="-1">O computador adivinha</button>
+        </div>
+      </header>
+
+      <!-- ================= Você adivinha ================= -->
+      <main id="player" role="tabpanel" aria-labelledby="tab-player" class="mode">
+        <section class="panel game" aria-label="Jogo">
+          <div class="difficulty" role="radiogroup" aria-label="Dificuldade" id="difficulty"></div>
+
+          <p class="prompt" id="prompt">Pensei em um número de 1 a 100.</p>
+
+          <div class="lives" id="lives" aria-label="Tentativas restantes"></div>
+
+          <form class="guess" id="guess-form" autocomplete="off" novalidate>
+            <label class="visually-hidden" for="guess-input">Seu palpite</label>
+            <input id="guess-input" inputmode="numeric" placeholder="?" maxlength="6" />
+            <button class="btn btn--primary" id="guess-button">Chutar</button>
+          </form>
+          <p class="error" id="guess-error" role="alert"></p>
+
+          <div class="feedback" id="feedback" data-direction="" aria-live="polite">
+            <span class="feedback__arrow" aria-hidden="true"></span>
+            <div>
+              <strong id="feedback-title">Faça seu primeiro chute</strong>
+              <span id="feedback-detail">Dica: chutar no meio do intervalo é a estratégia mais rápida.</span>
+            </div>
+          </div>
+
+          <div class="track" aria-hidden="true">
+            <div class="track__bar">
+              <span class="track__window" id="track-window"></span>
+              <div id="track-marks"></div>
+            </div>
+            <div class="track__labels"><span id="track-min">1</span><span id="track-range">1 – 100</span><span id="track-max">100</span></div>
+          </div>
+
+          <ol class="history" id="history" aria-label="Seus palpites"></ol>
+
+          <div class="result" id="result" hidden>
+            <p class="result__title" id="result-title"></p>
+            <p class="result__detail" id="result-detail"></p>
+            <button type="button" class="btn btn--primary" id="play-again">Jogar de novo</button>
+          </div>
+        </section>
+
+        <aside class="panel side" aria-labelledby="records-title">
+          <h2 id="records-title">Recordes</h2>
+          <ul class="records" id="records"></ul>
+          <h2>Como jogar</h2>
+          <ul class="howto">
+            <li>A cada chute você descobre se o número é <b>maior</b> ou <b>menor</b>.</li>
+            <li>A temperatura indica a distância: de <i class="t t--freezing">congelando</i> a <i class="t t--burning">pelando</i>.</li>
+            <li>A faixa clara na reta mostra onde o número ainda pode estar.</li>
+            <li id="optimal-tip"></li>
+          </ul>
+        </aside>
+      </main>
+
+      <!-- ================= O computador adivinha ================= -->
+      <main id="computer" role="tabpanel" aria-labelledby="tab-computer" class="mode" hidden>
+        <section class="panel game" aria-label="Computador adivinha">
+          <div class="setup" id="setup">
+            <p class="prompt">Pense em um número e eu descubro qual é.</p>
+            <div class="range">
+              <label>De <input id="range-min" type="number" value="1" /></label>
+              <label>até <input id="range-max" type="number" value="100" /></label>
+            </div>
+            <p class="error" id="range-error" role="alert"></p>
+            <p class="muted" id="range-hint"></p>
+            <button type="button" class="btn btn--primary" id="computer-start">Já pensei!</button>
+          </div>
+
+          <div class="bot" id="bot" hidden>
+            <p class="muted" id="bot-round"></p>
+            <p class="bot__guess">É <strong id="bot-guess">50</strong>?</p>
+            <div class="bot__answers">
+              <button type="button" class="btn" data-reply="lower">▼ Menor</button>
+              <button type="button" class="btn btn--primary" data-reply="correct">Acertou!</button>
+              <button type="button" class="btn" data-reply="higher">▲ Maior</button>
+            </div>
+            <p class="muted" id="bot-range"></p>
+            <div class="bot__footer">
+              <button type="button" class="link" id="bot-undo">Desfazer última resposta</button>
+              <button type="button" class="link" id="bot-restart">Recomeçar</button>
+            </div>
+          </div>
+
+          <div class="result" id="bot-result" hidden>
+            <p class="result__title" id="bot-result-title"></p>
+            <p class="result__detail" id="bot-result-detail"></p>
+            <div class="bot__footer">
+              <button type="button" class="link" id="bot-result-undo">Desfazer última resposta</button>
+              <button type="button" class="btn btn--primary" id="bot-again">Jogar de novo</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel side">
+          <h2>Como eu adivinho</h2>
+          <p>Uso <b>busca binária</b>: sempre chuto o meio do intervalo que ainda é possível. Cada resposta corta o intervalo pela metade, então com <b>N</b> números preciso de no máximo <b>⌈log₂(N + 1)⌉</b> palpites.</p>
+          <ol class="log" id="bot-log"></ol>
+        </aside>
+      </main>
+
+      <footer class="foot">Atalho: <kbd>Enter</kbd> chuta · <kbd>N</kbd> novo jogo quando a partida acaba</footer>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
