@@ -2,7 +2,7 @@
 
 # Chute Certo — Jogo de adivinhação
 
-[![Testes](https://github.com/NullVulp/number-guessing-game/actions/workflows/testes.yml/badge.svg)](https://github.com/NullVulp/number-guessing-game/actions/workflows/testes.yml)
+[![Testes](https://github.com/CodeWhispering/number-guessing-game/actions/workflows/testes.yml/badge.svg)](https://github.com/CodeWhispering/number-guessing-game/actions/workflows/testes.yml)
 
 Jogo de adivinhação em **dois modos**: você tenta descobrir o número do computador com dicas de direção e "temperatura", ou **o computador descobre o seu** usando busca binária, e percebe quando suas respostas se contradizem.
 
@@ -84,7 +84,7 @@ number-guessing-game/
 Requisitos: **Node.js 20+** e npm.
 
 ```bash
-git clone https://github.com/NullVulp/number-guessing-game.git
+git clone https://github.com/CodeWhispering/number-guessing-game.git
 cd number-guessing-game
 npm install
 ```
